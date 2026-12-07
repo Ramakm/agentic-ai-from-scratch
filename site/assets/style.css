@@ -789,3 +789,8 @@ h1, h2, h3, h4, h5, h6,
   .iv-row-meta { grid-column: 2 / 3; }
   .iv-controls .btn { margin-left: 0; }
 }
+
+.book:nth-child(1) .book-cover { background-image: repeating-radial-gradient(circle at 85% 80%, transparent 0 18px, rgba(255,255,255,.16) 18px 20px); background-size: auto; }
+.book:nth-child(2) .book-cover { background-color: var(--warn); background-image: radial-gradient(rgba(255,255,255,.25) 2px, transparent 2.5px); background-size: 16px 16px; }
+.book:nth-child(3) .book-cover { background-color: #1a1a1a; background-image: radial-gradient(circle, #EC4D36 3px, transparent 4px), linear-gradient(45deg, transparent 49%, rgba(255,255,255,.14) 50%, transparent 51%); background-size: 48px 48px; background-position: 24px 24px, 0 0; }
+.book:nth-child(4) .book-cover { background-color: #2f5d50; background-image: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255,255,255,.12) 14px 16px); background-size: auto; }
