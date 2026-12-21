@@ -144,9 +144,12 @@ def issue_refund(order_id: str, amount: float) -> str:
 
 
 TOOLS = {"lookup_order": lookup_order, "issue_refund": issue_refund}
+PARAMS = {   # one schema per tool: "required" must match the Python signature
+    "lookup_order": {"order_id": {"type": "string"}},
+    "issue_refund": {"order_id": {"type": "string"}, "amount": {"type": "number"}},
+}
 SCHEMAS = [{"type": "function", "function": {"name": n, "description": f.__doc__, "parameters": {
-    "type": "object", "properties": {"order_id": {"type": "string"}, "amount": {"type": "number"}},
-    "required": ["order_id"]}}} for n, f in TOOLS.items()]
+    "type": "object", "properties": PARAMS[n], "required": list(PARAMS[n])}}} for n, f in TOOLS.items()]
 
 
 def tools_condition(state: dict) -> str:

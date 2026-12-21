@@ -108,6 +108,8 @@ checkpoints saved for thread 'customer-42': 5
   step 5: 6 messages, next -> __end__
 ```
 
+Each tool gets its own schema, and its `required` list matches the Python signature: `lookup_order` needs only `order_id`, `issue_refund` needs `order_id` and `amount`. If the refund schema left `amount` optional, a model could call `issue_refund({"order_id": "A-1001"})`, the tool node would return `error: TypeError: ...`, and no refund would happen. The scripted model would still answer "Done: I refunded $79.00", because its replies are fixed in advance and never read the tool results. The answer text proves nothing: check the tool message and `REFUNDS`. A real model can make the same mistake, so check its final claim against the tool results too.
+
 The agent paused before every tool batch. In a real app you'd interrupt only before the dangerous one (Exercise 2), or call LangGraph's `interrupt()` inside the tool node to pause with a question for the human.
 
 ### Step 6: the real library
@@ -129,7 +131,7 @@ Same pauses, same answer. LangGraph saves two more checkpoints than ours: step â
 python3 -m unittest -v
 ```
 
-The tests cover reducers, routing, the recursion limit, rejecting a node with no outgoing edge, approval gating (no refund until the second approval), and resuming from a new graph object.
+The tests cover reducers, routing, the recursion limit, rejecting a node with no outgoing edge, approval gating (no refund until the second approval), resuming from a new graph object, per-tool schemas, and a refund call missing `amount` (a tool error, no refund, even though the scripted reply claims success).
 
 ## Use It
 

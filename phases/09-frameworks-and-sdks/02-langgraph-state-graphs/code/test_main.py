@@ -1,3 +1,4 @@
+import copy
 import operator
 import unittest
 
@@ -75,6 +76,21 @@ class AgentTests(unittest.TestCase):
     def test_tools_condition(self):
         self.assertEqual(tools_condition({"messages": [{"role": "assistant", "tool_calls": [{}]}]}), "tools")
         self.assertEqual(tools_condition({"messages": [{"role": "assistant", "content": "hi"}]}), END)
+
+    def test_schemas_require_what_each_function_requires(self):
+        required = {s["function"]["name"]: s["function"]["parameters"]["required"] for s in main.SCHEMAS}
+        self.assertEqual(required, {"lookup_order": ["order_id"], "issue_refund": ["order_id", "amount"]})
+
+    def test_refund_without_amount_is_a_tool_error_not_a_refund(self):
+        script = copy.deepcopy(DEMO_SCRIPT)
+        script[1]["tool_calls"][0]["function"]["arguments"] = '{"order_id": "A-1001"}'
+        final = build_agent(scripted_llm(script), approve_tools=False).invoke(user("refund A-1001"))
+        refund_result = final["messages"][4]
+        self.assertEqual(refund_result["role"], "tool")
+        self.assertIn("error: TypeError", refund_result["content"])
+        self.assertEqual(main.REFUNDS, [])
+        # the scripted reply still claims success: only the tool result and REFUNDS are evidence
+        self.assertIn("refunded", final["messages"][-1]["content"])
 
     def test_resume_without_checkpoint_fails_clearly(self):
         agent = build_agent(scripted_llm(DEMO_SCRIPT), MemorySaver())
